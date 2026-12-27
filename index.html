@@ -45,6 +45,8 @@ const countries=[
 ['시에라리온','Sierra Leone','sl'],['라이베리아','Liberia','lr'],['감비아','The Gambia','gm'],['베냉','Benin','bj'],['토고','Togo','tg'],['가봉','Gabon','ga'],['적도 기니','Equatorial Guinea','gq'],['중앙아프리카공화국','Central African Republic','cf'],['차드','Chad','td'],['에리트레아','Eritrea','er'],
 ['소말리아','Somalia','so'],['지부티','Djibouti','dj'],['모리셔스','Mauritius','mu'],['세이셸','Seychelles','sc'],['코모로','Comoros','km'],['레소토','Lesotho','ls'],['에스와티니','Eswatini','sz'],['카보베르데','Cabo Verde','cv'],['상투메 프린시페','São Tomé and Príncipe','st'],['모리타니','Mauritania','mr']
 ];
+// 매번 시작할 때 국가 순서를 무작위로 섞습니다.
+for(let i=countries.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[countries[i],countries[j]]=[countries[j],countries[i]];}
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
 let index=0,color='#d92736',mode='pen',drawing=false,history=[],scores={},reference=null,referenceReady=false,hasDrawn=false;
 const palette=['#d92736','#c8102e','#0038a8','#0055a4','#009739','#00843d','#ffde00','#ffb81c','#ffffff','#111111','#ff7f00','#6a1b9a','#00a6d2','#8c6239'];
@@ -52,7 +54,7 @@ function snapshot(){history.push(canvas.toDataURL());if(history.length>25)histor
 function resetCanvas(){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);history=[];snapshot();hasDrawn=false}
 function loadReference(){reference=null;referenceReady=false;const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{reference=document.createElement('canvas');reference.width=300;reference.height=200;const r=reference.getContext('2d',{willReadFrequently:true});r.drawImage(img,0,0,300,200);try{r.getImageData(0,0,1,1);referenceReady=true}catch(e){referenceReady=false}};img.onerror=()=>referenceReady=false;img.src='https://flagcdn.com/w640/'+countries[index][2]+'.png'}
 function render(){const c=countries[index];$('country').textContent=c[0];$('countryEn').textContent=c[1]+' · '+(index+1)+' / 150';$('round').textContent=(index+1)+' / 150';$('countryBest').textContent=scores[index]===undefined?'—':scores[index]+'%';$('result').classList.remove('show');resetCanvas();loadReference()}
-function buildPalette(){const root=$('colors');palette.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===color?' active':'');b.style.background=c;b.title=c;b.onclick=()=>{color=c;mode='pen';$('pen').classList.add('active');$('eraser').classList.remove('active');buildPalette()};root.appendChild(b)})}
+function buildPalette(){const root=$('colors');root.replaceChildren();palette.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===color?' active':'');b.style.background=c;b.title=c;b.onclick=()=>{color=c;mode='pen';$('pen').classList.add('active');$('eraser').classList.remove('active');buildPalette()};root.appendChild(b)})}
 function pos(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);drawing=true;hasDrawn=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=mode==='eraser'?'#fff':color;ctx.lineWidth=+$('size').value;ctx.lineTo(p.x+.1,p.y+.1);ctx.stroke()});
 canvas.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=pos(e);ctx.strokeStyle=mode==='eraser'?'#fff':color;ctx.lineWidth=+$('size').value;ctx.lineTo(p.x,p.y);ctx.stroke()});
